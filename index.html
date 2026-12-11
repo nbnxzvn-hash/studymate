@@ -1,0 +1,1355 @@
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bạn Học Cùng Tiến (Study Buddy) - Ôn Thi Cuối Kỳ Không Cô Đơn</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        zalo: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            500: '#0068FF',
+                            600: '#0056D6',
+                            700: '#0044AA',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(0, 104, 255, 0.08)',
+                        'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Radio/Checkbox Card Styling */
+        .option-input:checked + .option-card {
+            border-color: #0068FF;
+            background-color: #EFF6FF;
+            color: #0056D6;
+            box-shadow: 0 2px 8px rgba(0, 104, 255, 0.12);
+        }
+        .option-input:checked + .option-card .check-indicator {
+            background-color: #0068FF;
+            border-color: #0068FF;
+            color: white;
+        }
+        /* Smooth Toast Animation */
+        @keyframes slideInToast {
+            0% { transform: translateY(100%) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        @keyframes slideOutToast {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(100%) scale(0.95); opacity: 0; }
+        }
+        .toast-enter {
+            animation: slideInToast 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-exit {
+            animation: slideOutToast 0.3s ease-in forwards;
+        }
+        /* Custom Scrollbar for Table */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-zalo-100 selection:text-zalo-700">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" onclick="switchView('student'); return false;" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-zalo-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-slate-900 text-base sm:text-lg tracking-tight leading-none">Bạn Học Cùng Tiến</span>
+                        <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zalo-50 text-zalo-500 border border-zalo-100">Study Buddy</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Kết nối sinh viên • Ôn thi hiệu quả</p>
+                </div>
+            </a>
+
+            <!-- Admin Toggle Button -->
+            <div class="flex items-center gap-2">
+                <button id="btn-toggle-admin" onclick="handleAdminNavClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border border-slate-200 bg-slate-50 hover:bg-zalo-50 hover:text-zalo-600 hover:border-zalo-200 text-slate-700">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-zalo-500"></i>
+                    <span id="admin-nav-text">Dành cho Quản trò</span>
+                    <span id="header-badge-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-zalo-500 text-white">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== STUDENT VIEW (LANDING + FORM) ==================== -->
+    <main id="student-view" class="flex-1 pb-24">
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-zalo-50/90 via-white to-slate-50 pt-7 pb-6 sm:pt-10 sm:pb-8 border-b border-slate-100">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+                <!-- Pill Badge -->
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-blue-100 shadow-sm text-xs font-medium text-zalo-600 mb-4">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span>Đăng ký miễn phí chỉ trong 30 giây • Ghép đôi theo môn</span>
+                </div>
+
+                <!-- Main Headline -->
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug sm:leading-tight">
+                    Tìm bạn học cùng tiến – <br class="sm:hidden" />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-zalo-500 to-blue-700">Ôn thi cuối kỳ không cô đơn</span>
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
+                    Kết nối ngay với bạn học cùng mục tiêu điểm số và khung giờ rảnh. Có người đồng hành bật cam học bài, giải đề và nhắc nhở nhau mỗi ngày!
+                </p>
+
+                <!-- 3-Step Process Cards -->
+                <div class="mt-6 grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto text-left">
+                    <!-- Step 1 -->
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-col sm:flex-row items-center sm:items-start gap-2.5 text-center sm:text-left">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-zalo-500 flex items-center justify-center shrink-0 font-bold text-sm">
+                            <i data-lucide="clipboard-edit" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-zalo-500 block">Bước 1</span>
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 leading-tight mt-0.5">Điền môn & giờ rảnh</h3>
+                            <p class="hidden sm:block text-xs text-slate-500 mt-1">Nhanh gọn chỉ 30s</p>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-col sm:flex-row items-center sm:items-start gap-2.5 text-center sm:text-left">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 font-bold text-sm">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">Bước 2</span>
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 leading-tight mt-0.5">Quản trò ghép bạn</h3>
+                            <p class="hidden sm:block text-xs text-slate-500 mt-1">Chọn người hợp cạ nhất</p>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-col sm:flex-row items-center sm:items-start gap-2.5 text-center sm:text-left">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold text-sm">
+                            <i data-lucide="video" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">Bước 3</span>
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 leading-tight mt-0.5">Nhận link Meet qua Zalo</h3>
+                            <p class="hidden sm:block text-xs text-slate-500 mt-1">Vào học cùng nhau ngay</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Registration Form Section -->
+        <section class="max-w-2xl mx-auto px-4 sm:px-6 mt-5 sm:mt-8">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-soft overflow-hidden">
+                <!-- Card Top Accent Bar -->
+                <div class="h-1.5 bg-gradient-to-r from-zalo-500 via-blue-500 to-indigo-500"></div>
+
+                <div class="p-5 sm:p-8">
+                    <div class="flex items-center justify-between pb-5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Phiếu đăng ký tìm bạn học</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Điền thông tin bên dưới để Quản trò ghép cặp cho bạn nhé!</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200/60 shrink-0">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i> 30 giây
+                        </span>
+                    </div>
+
+                    <form id="study-buddy-form" class="mt-6 space-y-6" novalidate>
+                        <!-- 1. Họ và tên / Biệt danh -->
+                        <div>
+                            <label for="fullName" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                1. Họ và tên / Biệt danh <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" id="fullName" name="fullName" required placeholder="VD: Nguyễn Minh Anh hoặc Bơ Chăm Chỉ"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zalo-500/20 focus:border-zalo-500 transition-all">
+                            </div>
+                            <p id="err-fullName" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Vui lòng nhập tên hoặc biệt danh của bạn.
+                            </p>
+                        </div>
+
+                        <!-- 2. Sinh viên năm mấy? -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-2">
+                                2. Bạn đang là sinh viên năm mấy? <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentYear" value="Năm 1" class="sr-only option-input" checked>
+                                    <div class="option-card px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-center text-sm font-semibold text-slate-700 hover:border-zalo-300 transition-all">
+                                        Năm 1
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentYear" value="Năm 2" class="sr-only option-input">
+                                    <div class="option-card px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-center text-sm font-semibold text-slate-700 hover:border-zalo-300 transition-all">
+                                        Năm 2
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentYear" value="Năm 3" class="sr-only option-input">
+                                    <div class="option-card px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-center text-sm font-semibold text-slate-700 hover:border-zalo-300 transition-all">
+                                        Năm 3
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="studentYear" value="Năm 4+" class="sr-only option-input">
+                                    <div class="option-card px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-center text-sm font-semibold text-slate-700 hover:border-zalo-300 transition-all">
+                                        Năm 4+
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 3. Môn học cần tìm bạn ôn tập -->
+                        <div>
+                            <label for="subject" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                3. Môn học cần tìm bạn ôn tập <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" id="subject" name="subject" required placeholder="Nhập tên môn học hoặc bấm chọn gợi ý bên dưới..."
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zalo-500/20 focus:border-zalo-500 transition-all">
+                            </div>
+                            <!-- Quick Subject Tags -->
+                            <div class="mt-2.5">
+                                <span class="text-[11px] font-medium text-slate-500 block mb-1.5">Gợi ý môn phổ biến (chạm để chọn nhanh):</span>
+                                <div class="flex flex-wrap gap-1.5" id="subject-tags">
+                                    <button type="button" onclick="selectSubjectTag('Kinh tế vi mô')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Kinh tế vi mô</button>
+                                    <button type="button" onclick="selectSubjectTag('Giải tích')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Giải tích</button>
+                                    <button type="button" onclick="selectSubjectTag('Tiếng Anh / TOEIC')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Tiếng Anh / TOEIC</button>
+                                    <button type="button" onclick="selectSubjectTag('Lập trình cơ bản')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Lập trình</button>
+                                    <button type="button" onclick="selectSubjectTag('Triết học Mác - Lênin')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Triết học</button>
+                                    <button type="button" onclick="selectSubjectTag('Xác suất thống kê')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Xác suất thống kê</button>
+                                    <button type="button" onclick="selectSubjectTag('Nguyên lý kế toán')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-zalo-50 text-slate-700 hover:text-zalo-600 border border-slate-200/80 hover:border-zalo-200 transition-colors">Nguyên lý kế toán</button>
+                                </div>
+                            </div>
+                            <p id="err-subject" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Vui lòng nhập hoặc chọn môn học bạn muốn ôn tập.
+                            </p>
+                        </div>
+
+                        <!-- 4. Mục tiêu điểm số -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-2">
+                                4. Mục tiêu điểm số của bạn <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="targetGrade" value="Qua môn (C/D)" class="sr-only option-input">
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 hover:border-zalo-300 transition-all">
+                                        <span class="text-base">🎯</span>
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-bold">Qua môn (C/D)</div>
+                                            <div class="text-[11px] text-slate-500">Nắm chắc kiến thức nền</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="targetGrade" value="Khá (B)" class="sr-only option-input" checked>
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 hover:border-zalo-300 transition-all">
+                                        <span class="text-base">🚀</span>
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-bold">Khá (B)</div>
+                                            <div class="text-[11px] text-slate-500">Ôn kỹ dạng bài tập</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="targetGrade" value="Giỏi - Xuất sắc (A/A+)" class="sr-only option-input">
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 hover:border-zalo-300 transition-all">
+                                        <span class="text-base">🏆</span>
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-bold">Giỏi - Xuất sắc (A/A+)</div>
+                                            <div class="text-[11px] text-slate-500">Cày đề nâng cao, đạt A</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 5. Khung giờ học rảnh trong ngày -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-sm font-bold text-slate-800">
+                                    5. Khung giờ học rảnh trong ngày <span class="text-rose-500">*</span>
+                                </label>
+                                <span class="text-[11px] font-medium text-zalo-600 bg-zalo-50 px-2 py-0.5 rounded-md">Chọn được nhiều</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="checkbox" name="timeSlots" value="Sáng 8h-11h" class="sr-only option-input">
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-zalo-300 transition-all">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="sunrise" class="w-4 h-4 text-amber-500"></i>
+                                            <span class="text-xs sm:text-sm font-semibold">Sáng 8h-11h</span>
+                                        </div>
+                                        <span class="check-indicator w-4 h-4 rounded border border-slate-300 flex items-center justify-center text-[10px]">✓</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="checkbox" name="timeSlots" value="Chiều 14h-17h" class="sr-only option-input">
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-zalo-300 transition-all">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="sun" class="w-4 h-4 text-orange-500"></i>
+                                            <span class="text-xs sm:text-sm font-semibold">Chiều 14h-17h</span>
+                                        </div>
+                                        <span class="check-indicator w-4 h-4 rounded border border-slate-300 flex items-center justify-center text-[10px]">✓</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="checkbox" name="timeSlots" value="Tối 19h-22h" class="sr-only option-input" checked>
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-zalo-300 transition-all">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+                                            <span class="text-xs sm:text-sm font-semibold">Tối 19h-22h</span>
+                                        </div>
+                                        <span class="check-indicator w-4 h-4 rounded border border-slate-300 flex items-center justify-center text-[10px]">✓</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="checkbox" name="timeSlots" value="Khuya sau 22h" class="sr-only option-input">
+                                    <div class="option-card p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-zalo-300 transition-all">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="sparkles" class="w-4 h-4 text-purple-500"></i>
+                                            <span class="text-xs sm:text-sm font-semibold">Khuya sau 22h</span>
+                                        </div>
+                                        <span class="check-indicator w-4 h-4 rounded border border-slate-300 flex items-center justify-center text-[10px]">✓</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <p id="err-timeSlots" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Vui lòng chọn ít nhất 1 khung giờ rảnh.
+                            </p>
+                        </div>
+
+                        <!-- 6. Phong cách học online mong muốn -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-2">
+                                6. Phong cách học online mong muốn <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="space-y-2.5">
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="studyStyle" value="Bật cam im lặng cùng học" class="sr-only option-input" checked>
+                                    <div class="option-card p-3.5 rounded-xl border border-slate-200 bg-white flex items-center gap-3 hover:border-zalo-300 transition-all">
+                                        <div class="w-9 h-9 rounded-lg bg-blue-50 text-zalo-500 flex items-center justify-center shrink-0">
+                                            <i data-lucide="camera" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="text-xs sm:text-sm font-bold">Bật cam im lặng cùng học (Study With Me)</div>
+                                            <div class="text-[11px] text-slate-500">Tạo áp lực tích cực, tập trung cao độ không xao nhãng</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="studyStyle" value="Thảo luận, giảng bài & giải đề" class="sr-only option-input">
+                                    <div class="option-card p-3.5 rounded-xl border border-slate-200 bg-white flex items-center gap-3 hover:border-zalo-300 transition-all">
+                                        <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="text-xs sm:text-sm font-bold">Thảo luận, giảng bài & giải đề cùng nhau</div>
+                                            <div class="text-[11px] text-slate-500">Trao đổi bài khó, dò bài và chữa đề cương chi tiết</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="studyStyle" value="Nhắc nhở mục tiêu qua tin nhắn" class="sr-only option-input">
+                                    <div class="option-card p-3.5 rounded-xl border border-slate-200 bg-white flex items-center gap-3 hover:border-zalo-300 transition-all">
+                                        <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="text-xs sm:text-sm font-bold">Nhắc nhở mục tiêu qua tin nhắn (Check-in)</div>
+                                            <div class="text-[11px] text-slate-500">Báo cáo tiến độ học mỗi ngày, khích lệ tinh thần</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 7. Số điện thoại Zalo (Bắt buộc) -->
+                        <div class="p-4 rounded-2xl bg-zalo-50/70 border border-zalo-100">
+                            <label for="zaloPhone" class="block text-sm font-bold text-slate-900 mb-1.5">
+                                7. Số điện thoại Zalo của bạn <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zalo-500 font-bold text-sm">
+                                    <i data-lucide="phone" class="w-4 h-4"></i>
+                                </div>
+                                <input type="tel" id="zaloPhone" name="zaloPhone" required inputmode="numeric" placeholder="VD: 0912345678"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-zalo-200 bg-white text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-zalo-500/25 focus:border-zalo-500 transition-all">
+                            </div>
+                            <p id="err-zaloPhone" class="hidden text-xs text-rose-600 font-medium mt-1.5 flex items-center gap-1">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số, bắt đầu bằng 0).
+                            </p>
+                            <div class="mt-2 flex items-start gap-2 text-xs text-slate-600">
+                                <i data-lucide="info" class="w-4 h-4 text-zalo-500 shrink-0 mt-0.5"></i>
+                                <span><em>Quản trò sẽ nhắn tin gửi link Google Meet qua Zalo này khi tìm được bạn học phù hợp cho bạn.</em></span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-zalo-500 to-blue-600 hover:from-zalo-600 hover:to-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                            <span>Gửi yêu cầu ghép bạn học ngay</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- Trust Badges Footer -->
+                    <div class="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs font-medium text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
+                            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                            <span>Miễn phí trải nghiệm 100%</span>
+                        </div>
+                        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs font-medium text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
+                            <i data-lucide="lock" class="w-4 h-4 text-zalo-500 shrink-0"></i>
+                            <span>Bảo mật số Zalo tuyệt đối</span>
+                        </div>
+                        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs font-medium text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                            <span>Đổi bạn học ngay nếu không hợp</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ADMIN VIEW (QUẢN TRÒ DASHBOARD) ==================== -->
+    <section id="admin-view" class="hidden flex-1 py-6 sm:py-8 bg-slate-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <!-- Admin Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-zalo-500 text-white text-xs font-bold uppercase">Admin Panel</span>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Bảng Điều Khiển Quản Trò</h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Quản lý danh sách sinh viên đăng ký, copy tin nhắn mời Meet qua Zalo & xuất minh chứng.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchView('student')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Về trang đăng ký
+                    </button>
+                    <button onclick="sendReportToAdminEmail()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zalo-500 hover:bg-zalo-600 text-white inline-flex items-center gap-1.5 shadow-sm transition-colors">
+                        <i data-lucide="mail" class="w-4 h-4"></i> Gửi về 2521001896@sv.ufm.edu.vn
+                    </button>
+                    <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5 shadow-sm transition-colors">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Xuất Excel / CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-5">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
+                    <div class="text-xs font-medium text-slate-500">Tổng đơn đăng ký</div>
+                    <div id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
+                    <div class="text-xs font-medium text-slate-500">Đang chờ ghép</div>
+                    <div id="stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
+                    <div class="text-xs font-medium text-slate-500">Đã ghép & gửi Meet</div>
+                    <div id="stat-matched" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
+                    <div class="text-xs font-medium text-slate-500">Môn học hot nhất</div>
+                    <div id="stat-top-subject" class="text-sm sm:text-base font-extrabold text-zalo-600 mt-1.5 truncate">Chưa có</div>
+                </div>
+            </div>
+
+            <!-- Toolbar: Search, Filter & Demo Data Controls -->
+            <div class="mt-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+                    <div class="relative flex-1 max-w-xs">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Tìm tên, môn học, SĐT Zalo..."
+                            class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-zalo-500">
+                    </div>
+                    <select id="admin-filter-status" onchange="renderAdminTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-zalo-500">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="Chờ ghép">⏳ Chờ ghép</option>
+                        <option value="Đã ghép">✅ Đã ghép</option>
+                    </select>
+                </div>
+
+                <!-- Demo & Reset Buttons -->
+                <div class="flex items-center gap-2">
+                    <button onclick="seedSampleData()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-zalo-600 border border-blue-200 inline-flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="database-zap" class="w-3.5 h-3.5"></i> Thêm dữ liệu mẫu
+                    </button>
+                    <button onclick="openConfirmClearModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 inline-flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa tất cả
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Google Meet Link Config for Quick Copy -->
+            <div class="mt-4 bg-blue-50/80 border border-blue-200/80 p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
+                    <i data-lucide="video" class="w-4 h-4 text-zalo-600 shrink-0"></i>
+                    <span class="font-semibold">Link Google Meet mẫu dùng khi copy tin nhắn mời:</span>
+                </div>
+                <input type="text" id="default-meet-link" value="https://meet.google.com/study-buddy-ufm"
+                    class="px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs sm:text-sm font-medium text-zalo-700 w-full sm:w-80 focus:outline-none focus:border-zalo-500">
+            </div>
+
+            <!-- Data Table -->
+            <div class="mt-4 bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">Sinh viên / Thời gian</th>
+                                <th class="py-3.5 px-4">Môn học & Mục tiêu</th>
+                                <th class="py-3.5 px-4">Khung giờ & Phong cách</th>
+                                <th class="py-3.5 px-4">SĐT Zalo</th>
+                                <th class="py-3.5 px-4">Trạng thái</th>
+                                <th class="py-3.5 px-4 text-right">Thao tác Quản trò</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <!-- Rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Empty State -->
+                <div id="admin-empty-state" class="hidden py-12 px-4 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="inbox" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">Chưa có dữ liệu đăng ký nào</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Hãy thử điền form ở trang chủ hoặc bấm nút "Thêm dữ liệu mẫu" để xem thử bảng quản lý và xuất file minh chứng.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SUCCESS MODAL AFTER REGISTRATION ==================== -->
+    <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center relative animate-[slideInToast_0.3s_ease-out]">
+            <button onclick="closeSuccessModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-slate-900">Đăng ký thành công!</h3>
+            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                "Đã ghi nhận thông tin! Quản trò sẽ ghép cặp phù hợp và gửi link phòng Google Meet qua Zalo cho bạn sớm nhất."
+            </p>
+
+            <!-- Summary Box -->
+            <div id="modal-summary-box" class="mt-4 text-left text-xs bg-zalo-50/70 border border-zalo-100 rounded-2xl p-3.5 space-y-1.5 text-slate-700">
+                <!-- Filled dynamically -->
+            </div>
+
+            <!-- Priority Email Action to 2521001896@sv.ufm.edu.vn -->
+            <div class="mt-5 space-y-2.5">
+                <a id="btn-mailto-admin" href="#" class="w-full py-3 px-4 rounded-xl bg-zalo-500 hover:bg-zalo-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all">
+                    <i data-lucide="mail-check" class="w-4 h-4"></i>
+                    <span>Gửi nhanh về Mail Quản trò (2521001896@sv.ufm.edu.vn)</span>
+                </a>
+                <button onclick="closeSuccessModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-colors">
+                    Đóng & Quay lại trang chủ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN PIN LOGIN MODAL ==================== -->
+    <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closePinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-zalo-50 text-zalo-600 flex items-center justify-center mb-3">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Khu vực Quản trò (Admin)</h3>
+            <p class="text-xs text-slate-500 mt-1">Vui lòng nhập mã PIN bảo mật dành cho Quản trị viên để truy cập danh sách đăng ký.</p>
+
+            <div class="mt-4">
+                <input type="password" id="admin-pin-input" maxlength="6" placeholder="Nhập mã PIN quản trị"
+                    onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center text-base font-bold tracking-widest focus:outline-none focus:border-zalo-500">
+                <p id="pin-error-msg" class="hidden text-xs text-rose-500 mt-1.5 text-center">Mã PIN không chính xác. Vui lòng thử lại!</p>
+            </div>
+
+            <div class="mt-4">
+                <button onclick="verifyAdminPin()" class="w-full py-2.5 px-4 rounded-xl bg-zalo-500 hover:bg-zalo-600 text-white font-bold text-sm transition-colors cursor-pointer">
+                    Xác nhận vào Quản trị
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONFIRM CLEAR DATA MODAL ==================== -->
+    <div id="confirm-clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Xóa toàn bộ danh sách?</h3>
+            <p class="text-xs text-slate-500 mt-1.5">Hành động này sẽ xóa sạch dữ liệu đăng ký hiện tại trong trình duyệt. Bạn nên xuất file CSV trước khi xóa.</p>
+            <div class="mt-5 grid grid-cols-2 gap-2.5">
+                <button onclick="closeConfirmClearModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Hủy bỏ</button>
+                <button onclick="clearAllData()" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Xóa tất cả</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SOCIAL PROOF POPUP TOAST (KIỂU QUẢNG CÁO WEB) ==================== -->
+    <div id="social-proof-container" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm z-40 pointer-events-none">
+        <div id="social-proof-card" class="hidden pointer-events-auto bg-white/95 backdrop-blur-md border border-blue-100 shadow-xl shadow-slate-900/10 rounded-2xl p-3.5 flex items-center gap-3 relative">
+            <div id="sp-avatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-zalo-500 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                NV
+            </div>
+            <div class="flex-1 min-w-0 pr-4">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="text-[11px] font-bold text-zalo-600 uppercase tracking-wide">Vừa đăng ký ghép bạn</span>
+                </div>
+                <p id="sp-message" class="text-xs text-slate-800 font-medium leading-snug mt-0.5 line-clamp-2">
+                    Nguyễn Văn A (Năm 2) vừa đăng ký tìm bạn học môn Kinh tế vi mô
+                </p>
+                <span id="sp-time" class="text-[10px] text-slate-400 block mt-0.5">Vừa xong • Qua Study Buddy</span>
+            </div>
+            <button onclick="dismissSocialProof()" aria-label="Đóng thông báo" class="absolute top-2 right-2 w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== FLOATING ACTION NOTIFICATION (FOR CLIPBOARD / STATUS) ==================== -->
+    <div id="system-toast" class="fixed top-20 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 max-w-xs sm:max-w-sm">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="system-toast-text">Đã sao chép tin nhắn!</span>
+    </div>
+
+    <!-- Hidden textarea for safe clipboard copy inside iframes -->
+    <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Constants & Config
+        const STORAGE_KEY = 'study_buddy_registrations_v1';
+        const ADMIN_EMAIL = '2521001896@sv.ufm.edu.vn';
+        const ADMIN_PIN = '1234';
+        let isAdminAuthenticated = false;
+        let currentView = 'student';
+        let socialProofTimer = null;
+        let spMuted = false;
+
+        // Default realistic mock notifications for Social Proof ticker
+        const mockSocialProofs = [
+            { name: 'Nguyễn Văn An', year: 'Năm 2', subject: 'Kinh tế vi mô', time: 'Vừa xong' },
+            { name: 'Trần Thị Bảo Ngọc', year: 'Năm 1', subject: 'Giải tích', time: '1 phút trước' },
+            { name: 'Lê Hoàng Minh', year: 'Năm 3', subject: 'Tiếng Anh / TOEIC', time: '2 phút trước' },
+            { name: 'Phạm Quỳnh Anh', year: 'Năm 1', subject: 'Triết học Mác - Lênin', time: '3 phút trước' },
+            { name: 'Đỗ Quốc Khánh', year: 'Năm 2', subject: 'Nguyên lý kế toán', time: '5 phút trước' },
+            { name: 'Võ Thảo Vy', year: 'Năm 2', subject: 'Xác suất thống kê', time: '6 phút trước' }
+        ];
+        let mockIndex = 0;
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateHeaderBadge();
+            startSocialProofLoop();
+        });
+
+        // ==================== LOCALSTORAGE HELPERS ====================
+        function getRegistrations() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Lỗi đọc LocalStorage:', e);
+                return [];
+            }
+        }
+
+        function saveRegistrations(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                updateHeaderBadge();
+            } catch (e) {
+                console.error('Lỗi lưu LocalStorage:', e);
+            }
+        }
+
+        function updateHeaderBadge() {
+            const list = getRegistrations();
+            const badge = document.getElementById('header-badge-count');
+            if (badge) badge.textContent = list.length;
+        }
+
+        // ==================== FORM INTERACTION & VALIDATION ====================
+        function selectSubjectTag(subjectName) {
+            const input = document.getElementById('subject');
+            input.value = subjectName;
+            input.focus();
+            document.getElementById('err-subject').classList.add('hidden');
+        }
+
+        document.getElementById('study-buddy-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Gather values
+            const fullName = document.getElementById('fullName').value.trim();
+            const studentYear = document.querySelector('input[name="studentYear"]:checked')?.value || 'Năm 1';
+            const subject = document.getElementById('subject').value.trim();
+            const targetGrade = document.querySelector('input[name="targetGrade"]:checked')?.value || 'Khá (B)';
+            const timeSlotEls = document.querySelectorAll('input[name="timeSlots"]:checked');
+            const timeSlots = Array.from(timeSlotEls).map(el => el.value);
+            const studyStyle = document.querySelector('input[name="studyStyle"]:checked')?.value || 'Bật cam im lặng cùng học';
+            const zaloPhone = document.getElementById('zaloPhone').value.trim().replace(/\s+/g, '');
+
+            // Validation
+            let isValid = true;
+
+            if (!fullName) {
+                document.getElementById('err-fullName').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('err-fullName').classList.add('hidden');
+            }
+
+            if (!subject) {
+                document.getElementById('err-subject').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('err-subject').classList.add('hidden');
+            }
+
+            if (timeSlots.length === 0) {
+                document.getElementById('err-timeSlots').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('err-timeSlots').classList.add('hidden');
+            }
+
+            // Vietnam Phone Regex (03, 05, 07, 08, 09 + 8 digits)
+            const vnPhoneRegex = /^(0[3|5|7|8|9])+([0-9]{8})$/;
+            if (!vnPhoneRegex.test(zaloPhone)) {
+                document.getElementById('err-zaloPhone').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('err-zaloPhone').classList.add('hidden');
+            }
+
+            if (!isValid) {
+                showSystemToast('Vui lòng kiểm tra lại các thông tin còn thiếu nhé!');
+                return;
+            }
+
+            // Create record
+            const now = new Date();
+            const formattedTime = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' - ' + now.toLocaleDateString('vi-VN');
+
+            const newRecord = {
+                id: 'SB-' + Date.now(),
+                createdAt: formattedTime,
+                timestamp: now.getTime(),
+                fullName,
+                studentYear,
+                subject,
+                targetGrade,
+                timeSlots,
+                studyStyle,
+                zaloPhone,
+                status: 'Chờ ghép'
+            };
+
+            // Save to LocalStorage
+            const list = getRegistrations();
+            list.unshift(newRecord);
+            saveRegistrations(list);
+
+            // Immediately trigger Social Proof Toast with the real user's name!
+            spMuted = false;
+            triggerSocialProofToast({
+                name: fullName,
+                year: studentYear,
+                subject: subject,
+                time: 'Vừa mới đăng ký'
+            });
+
+            // Show Success Modal + Pre-fill Mailto link to 2521001896@sv.ufm.edu.vn
+            openSuccessModal(newRecord);
+
+            // Reset Form inputs (keep defaults sensible)
+            document.getElementById('fullName').value = '';
+            document.getElementById('subject').value = '';
+            document.getElementById('zaloPhone').value = '';
+        });
+
+        // ==================== SUCCESS MODAL & EMAIL INTEGRATION ====================
+        function openSuccessModal(record) {
+            const modal = document.getElementById('success-modal');
+            const summaryBox = document.getElementById('modal-summary-box');
+            const mailtoBtn = document.getElementById('btn-mailto-admin');
+
+            summaryBox.innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-500">Họ tên:</span> <strong class="text-slate-900">${escapeHtml(record.fullName)} (${escapeHtml(record.studentYear)})</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Môn ôn tập:</span> <strong class="text-zalo-600">${escapeHtml(record.subject)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Mục tiêu:</span> <strong class="text-slate-900">${escapeHtml(record.targetGrade)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Giờ rảnh:</span> <strong class="text-slate-900 text-right">${escapeHtml(record.timeSlots.join(', '))}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Zalo nhận Meet:</span> <strong class="text-emerald-600">${escapeHtml(record.zaloPhone)}</strong></div>
+            `;
+
+            // Build mailto URL prioritized for 2521001896@sv.ufm.edu.vn
+            const emailSubject = encodeURIComponent(`[Study Buddy] Đăng ký mới: ${record.fullName} - Môn ${record.subject}`);
+            const emailBody = encodeURIComponent(
+                `Chào Quản trò Bạn Học Cùng Tiến,\n\n` +
+                `Có sinh viên mới vừa đăng ký tìm bạn học trên hệ thống:\n` +
+                `- Họ và tên: ${record.fullName} (${record.studentYear})\n` +
+                `- Môn học: ${record.subject}\n` +
+                `- Mục tiêu điểm số: ${record.targetGrade}\n` +
+                `- Khung giờ rảnh: ${record.timeSlots.join(', ')}\n` +
+                `- Phong cách học: ${record.studyStyle}\n` +
+                `- Số điện thoại Zalo: ${record.zaloPhone}\n` +
+                `- Thời gian đăng ký: ${record.createdAt}\n\n` +
+                `Vui lòng ghép cặp và gửi link Google Meet qua Zalo cho bạn ấy nhé!`
+            );
+            mailtoBtn.href = `mailto:${ADMIN_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSuccessModal() {
+            const modal = document.getElementById('success-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== SOCIAL PROOF TOAST ("Nguyễn Văn A đã...") ====================
+        function getInitials(name) {
+            const parts = name.trim().split(' ');
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function triggerSocialProofToast(data) {
+            if (spMuted) return;
+            const card = document.getElementById('social-proof-card');
+            const avatar = document.getElementById('sp-avatar');
+            const msg = document.getElementById('sp-message');
+            const timeEl = document.getElementById('sp-time');
+
+            avatar.textContent = getInitials(data.name);
+            msg.innerHTML = `<strong class="text-slate-900">${escapeHtml(data.name)}</strong> (${escapeHtml(data.year)}) đã đăng ký tìm bạn học môn <strong class="text-zalo-600">${escapeHtml(data.subject)}</strong>`;
+            timeEl.textContent = `${data.time} • Study Buddy Live`;
+
+            card.classList.remove('hidden', 'toast-exit');
+            card.classList.add('toast-enter');
+
+            // Auto hide after 6 seconds
+            clearTimeout(window.spHideTimeout);
+            window.spHideTimeout = setTimeout(() => {
+                card.classList.remove('toast-enter');
+                card.classList.add('toast-exit');
+                setTimeout(() => card.classList.add('hidden'), 300);
+            }, 6000);
+        }
+
+        function dismissSocialProof() {
+            spMuted = true;
+            const card = document.getElementById('social-proof-card');
+            card.classList.add('hidden');
+        }
+
+        function startSocialProofLoop() {
+            // Show first popup after 3.5 seconds
+            setTimeout(() => {
+                if (!spMuted && currentView === 'student') {
+                    const realList = getRegistrations();
+                    if (realList.length > 0) {
+                        const latest = realList[0];
+                        triggerSocialProofToast({
+                            name: latest.fullName,
+                            year: latest.studentYear,
+                            subject: latest.subject,
+                            time: 'Gần đây'
+                        });
+                    } else {
+                        triggerSocialProofToast(mockSocialProofs[0]);
+                        mockIndex = 1;
+                    }
+                }
+            }, 3500);
+
+            // Cycle every 11 seconds
+            socialProofTimer = setInterval(() => {
+                if (spMuted || currentView !== 'student') return;
+                const realList = getRegistrations();
+                // Mix real registrations and mock items so it feels lively
+                if (realList.length > 0 && Math.random() > 0.4) {
+                    const item = realList[Math.floor(Math.random() * realList.length)];
+                    triggerSocialProofToast({
+                        name: item.fullName,
+                        year: item.studentYear,
+                        subject: item.subject,
+                        time: 'Đã ghi nhận'
+                    });
+                } else {
+                    const mock = mockSocialProofs[mockIndex % mockSocialProofs.length];
+                    triggerSocialProofToast(mock);
+                    mockIndex++;
+                }
+            }, 11000);
+        }
+
+        // ==================== ADMIN NAVIGATION & AUTH ====================
+        function handleAdminNavClick() {
+            if (currentView === 'admin') {
+                switchView('student');
+                return;
+            }
+            if (isAdminAuthenticated) {
+                switchView('admin');
+            } else {
+                openPinModal();
+            }
+        }
+
+        function openPinModal() {
+            const modal = document.getElementById('admin-pin-modal');
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('admin-pin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === ADMIN_PIN) {
+                isAdminAuthenticated = true;
+                closePinModal();
+                switchView('admin');
+                showSystemToast('Đăng nhập Quản trò thành công!');
+            } else {
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function enterAdminDemo() {
+            isAdminAuthenticated = true;
+            closePinModal();
+            // Auto seed sample data if empty so reviewer sees a rich dashboard immediately
+            if (getRegistrations().length === 0) {
+                seedSampleData(true);
+            }
+            switchView('admin');
+            showSystemToast('Đã vào chế độ Demo Quản trò!');
+        }
+
+        function switchView(view) {
+            currentView = view;
+            const studentView = document.getElementById('student-view');
+            const adminView = document.getElementById('admin-view');
+            const navText = document.getElementById('admin-nav-text');
+
+            if (view === 'admin') {
+                studentView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                navText.textContent = 'Trang Sinh Viên';
+                document.getElementById('social-proof-card').classList.add('hidden');
+                renderAdminTable();
+            } else {
+                adminView.classList.add('hidden');
+                studentView.classList.remove('hidden');
+                navText.textContent = 'Dành cho Quản trò';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // ==================== ADMIN DASHBOARD FUNCTIONS ====================
+        function renderAdminTable() {
+            const list = getRegistrations();
+            const searchQuery = document.getElementById('admin-search').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('admin-filter-status').value;
+
+            // Update Stats
+            document.getElementById('stat-total').textContent = list.length;
+            const pendingCount = list.filter(i => i.status === 'Chờ ghép').length;
+            const matchedCount = list.filter(i => i.status === 'Đã ghép').length;
+            document.getElementById('stat-pending').textContent = pendingCount;
+            document.getElementById('stat-matched').textContent = matchedCount;
+
+            // Calculate Top Subject
+            if (list.length > 0) {
+                const counts = {};
+                list.forEach(item => {
+                    counts[item.subject] = (counts[item.subject] || 0) + 1;
+                });
+                const topSub = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+                document.getElementById('stat-top-subject').textContent = `${topSub} (${counts[topSub]})`;
+            } else {
+                document.getElementById('stat-top-subject').textContent = 'Chưa có';
+            }
+
+            // Filter
+            const filtered = list.filter(item => {
+                const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+                const matchSearch = !searchQuery ||
+                    item.fullName.toLowerCase().includes(searchQuery) ||
+                    item.subject.toLowerCase().includes(searchQuery) ||
+                    item.zaloPhone.includes(searchQuery);
+                return matchStatus && matchSearch;
+            });
+
+            const tbody = document.getElementById('admin-table-body');
+            const emptyState = document.getElementById('admin-empty-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(item => {
+                const isMatched = item.status === 'Đã ghép';
+                const statusBadge = isMatched
+                    ? `<button onclick="toggleStatus('${item.id}')" title="Bấm để đổi trạng thái" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer">✅ Đã ghép</button>`
+                    : `<button onclick="toggleStatus('${item.id}')" title="Bấm để đổi trạng thái" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer">⏳ Chờ ghép</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-4 align-top">
+                            <div class="font-bold text-slate-900">${escapeHtml(item.fullName)}</div>
+                            <div class="text-xs text-zalo-600 font-semibold">${escapeHtml(item.studentYear)}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.createdAt)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-blue-50 text-zalo-700 font-bold text-xs border border-blue-100">${escapeHtml(item.subject)}</span>
+                            <div class="text-xs text-slate-600 mt-1">Mục tiêu: <strong>${escapeHtml(item.targetGrade)}</strong></div>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            <div class="flex flex-wrap gap-1">
+                                ${item.timeSlots.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(t)}</span>`).join('')}
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-1.5 italic">${escapeHtml(item.studyStyle)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            <a href="https://zalo.me/${escapeHtml(item.zaloPhone)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-bold text-zalo-600 hover:underline">
+                                <span>${escapeHtml(item.zaloPhone)}</span>
+                                <i data-lucide="external-link" class="w-3 h-3"></i>
+                            </a>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            ${statusBadge}
+                        </td>
+                        <td class="py-3.5 px-4 align-top text-right">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <button onclick="copyZaloInvite('${item.id}')" class="px-3 py-1.5 rounded-xl bg-zalo-500 hover:bg-zalo-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer" title="Copy tin nhắn mời vào Meet gửi Zalo">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copy tin nhắn Meet</span>
+                                </button>
+                                <button onclick="deleteSingleRecord('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Xóa dòng này">
+                                    <i data-lucide="trash" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleStatus(id) {
+            const list = getRegistrations();
+            const idx = list.findIndex(i => i.id === id);
+            if (idx !== -1) {
+                list[idx].status = list[idx].status === 'Chờ ghép' ? 'Đã ghép' : 'Chờ ghép';
+                saveRegistrations(list);
+                renderAdminTable();
+                showSystemToast(`Đã chuyển trạng thái thành "${list[idx].status}"`);
+            }
+        }
+
+        function deleteSingleRecord(id) {
+            const list = getRegistrations().filter(i => i.id !== id);
+            saveRegistrations(list);
+            renderAdminTable();
+            showSystemToast('Đã xóa bản ghi.');
+        }
+
+        function copyZaloInvite(id) {
+            const list = getRegistrations();
+            const item = list.find(i => i.id === id);
+            if (!item) return;
+
+            const meetLink = document.getElementById('default-meet-link').value.trim() || 'https://meet.google.com/study-buddy-ufm';
+            const message =
+                `Chào ${item.fullName}, mình là Quản trò từ dự án Bạn Học Cùng Tiến (Study Buddy) nè! 🎓\n` +
+                `Mình đã tìm được bạn học cùng mục tiêu môn "${item.subject}" vào khung giờ [${item.timeSlots.join(', ')}] phù hợp với bạn rồi đây.\n` +
+                `👉 Link phòng học Google Meet của hai bạn: ${meetLink}\n` +
+                `Hai bạn vào đúng giờ để cùng bật cam/thảo luận ôn thi thật hiệu quả nhé! Cần hỗ trợ cứ nhắn mình nha ✨`;
+
+            copyTextToClipboard(message);
+            showSystemToast(`Đã copy tin nhắn mời Meet cho ${item.fullName}!`);
+        }
+
+        // Send full summary report to 2521001896@sv.ufm.edu.vn
+        function sendReportToAdminEmail() {
+            const list = getRegistrations();
+            if (list.length === 0) {
+                showSystemToast('Chưa có dữ liệu đăng ký nào để gửi mail!');
+                return;
+            }
+
+            let bodyText = `BÁO CÁO DANH SÁCH ĐĂNG KÝ BẠN HỌC CÙNG TIẾN (Tổng: ${list.length} sinh viên)\n`;
+            bodyText += `====================================================\n\n`;
+
+            list.forEach((item, index) => {
+                bodyText += `${index + 1}. ${item.fullName} (${item.studentYear}) - SĐT Zalo: ${item.zaloPhone}\n`;
+                bodyText += `   • Môn học: ${item.subject} | Mục tiêu: ${item.targetGrade}\n`;
+                bodyText += `   • Giờ rảnh: ${item.timeSlots.join(', ')} | Phong cách: ${item.studyStyle}\n`;
+                bodyText += `   • Trạng thái: ${item.status} (${item.createdAt})\n\n`;
+            });
+
+            const subject = encodeURIComponent(`[Study Buddy] Tổng hợp ${list.length} đơn đăng ký tìm bạn học`);
+            const body = encodeURIComponent(bodyText);
+            window.location.href = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
+        }
+
+        // Export to Excel-compatible CSV (with UTF-8 BOM for Vietnamese characters)
+        function exportToCSV() {
+            const list = getRegistrations();
+            if (list.length === 0) {
+                showSystemToast('Chưa có dữ liệu để xuất file!');
+                return;
+            }
+
+            const headers = [
+                'STT',
+                'Thời gian đăng ký',
+                'Họ và tên / Biệt danh',
+                'Năm học',
+                'Môn học ôn tập',
+                'Mục tiêu điểm số',
+                'Khung giờ rảnh',
+                'Phong cách học',
+                'Số điện thoại Zalo',
+                'Trạng thái'
+            ];
+
+            const rows = list.map((item, idx) => [
+                idx + 1,
+                item.createdAt,
+                item.fullName,
+                item.studentYear,
+                item.subject,
+                item.targetGrade,
+                item.timeSlots.join(' | '),
+                item.studyStyle,
+                `'${item.zaloPhone}`, // Prefix apostrophe so Excel keeps leading zero
+                item.status
+            ]);
+
+            const csvContent = '\uFEFF' + [
+                headers.map(h => `"${h}"`).join(','),
+                ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Danh_Sach_Ban_Hoc_Cung_Tien_${dateStr}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showSystemToast('Đã tải xuống file Excel/CSV minh chứng!');
+        }
+
+        // Seed Sample Data for Demo & Project Evidence Screenshots
+        function seedSampleData(silent = false) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' - ' + now.toLocaleDateString('vi-VN');
+
+            const samples = [
+                {
+                    id: 'SB-DEMO-1',
+                    createdAt: timeStr,
+                    timestamp: Date.now(),
+                    fullName: 'Nguyễn Minh Thư',
+                    studentYear: 'Năm 2',
+                    subject: 'Kinh tế vi mô',
+                    targetGrade: 'Giỏi - Xuất sắc (A/A+)',
+                    timeSlots: ['Tối 19h-22h'],
+                    studyStyle: 'Bật cam im lặng cùng học',
+                    zaloPhone: '0908123456',
+                    status: 'Chờ ghép'
+                },
+                {
+                    id: 'SB-DEMO-2',
+                    createdAt: timeStr,
+                    timestamp: Date.now() - 60000,
+                    fullName: 'Trần Hoàng Nam',
+                    studentYear: 'Năm 2',
+                    subject: 'Kinh tế vi mô',
+                    targetGrade: 'Khá (B)',
+                    timeSlots: ['Tối 19h-22h', 'Chiều 14h-17h'],
+                    studyStyle: 'Thảo luận, giảng bài & giải đề',
+                    zaloPhone: '0917654321',
+                    status: 'Chờ ghép'
+                },
+                {
+                    id: 'SB-DEMO-3',
+                    createdAt: timeStr,
+                    timestamp: Date.now() - 120000,
+                    fullName: 'Lê Ngọc Hân',
+                    studentYear: 'Năm 1',
+                    subject: 'Giải tích',
+                    targetGrade: 'Qua môn (C/D)',
+                    timeSlots: ['Sáng 8h-11h', 'Tối 19h-22h'],
+                    studyStyle: 'Thảo luận, giảng bài & giải đề',
+                    zaloPhone: '0389112233',
+                    status: 'Đã ghép'
+                },
+                {
+                    id: 'SB-DEMO-4',
+                    createdAt: timeStr,
+                    timestamp: Date.now() - 180000,
+                    fullName: 'Phạm Gia Huy',
+                    studentYear: 'Năm 3',
+                    subject: 'Tiếng Anh / TOEIC',
+                    targetGrade: 'Giỏi - Xuất sắc (A/A+)',
+                    timeSlots: ['Khuya sau 22h'],
+                    studyStyle: 'Nhắc nhở mục tiêu qua tin nhắn',
+                    zaloPhone: '0775998877',
+                    status: 'Chờ ghép'
+                }
+            ];
+
+            const current = getRegistrations();
+            saveRegistrations([...samples, ...current]);
+            if (currentView === 'admin') renderAdminTable();
+            if (!silent) showSystemToast('Đã thêm 4 sinh viên mẫu để test ghép cặp!');
+        }
+
+        function openConfirmClearModal() {
+            const modal = document.getElementById('confirm-clear-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmClearModal() {
+            const modal = document.getElementById('confirm-clear-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function clearAllData() {
+            saveRegistrations([]);
+            closeConfirmClearModal();
+            renderAdminTable();
+            showSystemToast('Đã xóa toàn bộ dữ liệu.');
+        }
+
+        // ==================== UTILITIES ====================
+        function copyTextToClipboard(text) {
+            const helper = document.getElementById('clipboard-helper');
+            helper.value = text;
+            helper.select();
+            helper.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy fallback error:', err);
+            }
+        }
+
+        function showSystemToast(msg) {
+            const toast = document.getElementById('system-toast');
+            const textEl = document.getElementById('system-toast-text');
+            textEl.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.sysToastTimeout);
+            window.sysToastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
